@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase
 from frappe.utils import now_datetime
 
@@ -103,6 +104,13 @@ class IntegrationTestCustomBandhuId(IntegrationTestCase):
 		qr_url = frappe.db.get_value("Patient", patient.name, "custom_qr_code")
 		self.assertTrue(qr_url)
 		self.assertIn(patient.custom_bandhu_id, qr_url)
+
+	def test_patient_link_search_finds_the_clinic_id(self):
+		patient = self.register("Found By Id", self.location.name, self.unit.name)
+
+		matches = search_link("Patient", patient.custom_bandhu_id)
+
+		self.assertEqual([match["value"] for match in matches], [patient.name])
 
 	def test_clinic_id_is_grouped_as_lsg_unit_year_serial(self):
 		self.assertEqual(group_clinic_id("0112600002"), "01 1 26 00002")

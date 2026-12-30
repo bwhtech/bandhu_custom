@@ -229,6 +229,11 @@ DUPLICATE_CHECK_WINDOW_SECONDS = 60 * 60
 def resolve_dob(dob: str | None, age: float | None) -> str:
 	dob = (dob or "").strip()
 	if dob:
+		birth_date = getdate(dob)
+		if birth_date > getdate():
+			frappe.throw(_("Date of birth cannot be in the future."))
+		if getdate().year - birth_date.year > MAX_PLAUSIBLE_AGE:
+			frappe.throw(_("Date of birth cannot be more than {0} years ago.").format(MAX_PLAUSIBLE_AGE))
 		return dob
 
 	if age is None:
