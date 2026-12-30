@@ -218,6 +218,23 @@ class IntegrationTestCadForm(IntegrationTestCase):
 		finally:
 			frappe.set_user("Administrator")
 
+	def test_register_patient_rejects_implausible_dob(self):
+		tomorrow = add_days(today(), 1)
+		over_the_age_limit = f"{getdate().year - 121}-12-31"
+		frappe.set_user(self.cad_user)
+		try:
+			for dob in (tomorrow, over_the_age_limit):
+				with self.subTest(dob=dob), self.assertRaises(frappe.ValidationError):
+					register_patient(
+						full_name="Test Implausible Dob Patient",
+						sex=self.gender,
+						dob=dob,
+						age=40,
+						session=self.session,
+					)
+		finally:
+			frappe.set_user("Administrator")
+
 	def test_register_patient_stores_country_and_specified_sector(self):
 		frappe.set_user(self.cad_user)
 		try:

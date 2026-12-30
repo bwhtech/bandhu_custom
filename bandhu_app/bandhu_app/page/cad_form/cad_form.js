@@ -24,13 +24,13 @@ const NAME_FIELD = {
 };
 
 const AGE_AND_DOB_FIELDS = [
+	{ name: "dob", label: __("Date of Birth"), type: "date" },
 	{
 		name: "age",
 		label: __("Age (Years)"),
 		type: "number",
 		attrs: 'min="0" max="' + MAX_PLAUSIBLE_AGE + '" step="1" inputmode="numeric"',
 	},
-	{ name: "dob", label: __("Date of Birth"), type: "date" },
 ];
 
 const MEASUREMENT_FIELDS = [
@@ -764,22 +764,28 @@ function bindRegisterEvents(page) {
 		.off("input", '.cad-field[data-field="age"]')
 		.on("input", '.cad-field[data-field="age"]', function () {
 			const dobField = page.main.find('.cad-field[data-field="dob"]');
+			if (is_dob_typed(dobField)) return;
+
 			const age = parseInt($(this).val(), 10);
 
 			if (!Number.isInteger(age) || age < 0 || age > MAX_PLAUSIBLE_AGE) {
-				if (dobField.val() && dobField.val() === dobField.data("derived")) {
-					dobField.val("").removeData("derived");
-				}
+				dobField.val("").removeData("derived");
 				return;
 			}
 
 			const derived = new Date().getFullYear() - age + "-01-01";
 			dobField.val(derived).data("derived", derived);
+		})
+		.off("change", '.cad-field[data-field="age"]')
+		.on("change", '.cad-field[data-field="age"]', function () {
+			const dob_field = page.main.find('.cad-field[data-field="dob"]');
+			if (is_dob_typed(dob_field)) dob_field.trigger("input");
 		});
 
 	page.main
 		.off("input", '.cad-field[data-field="dob"]')
 		.on("input", '.cad-field[data-field="dob"]', function () {
+			$(this).removeData("derived");
 			const ageField = page.main.find('.cad-field[data-field="age"]');
 			const age = years_since($(this).val());
 
@@ -866,6 +872,10 @@ async function loadDistrictSuggestions(page, state) {
 			.join("")
 	);
 	select.prop("disabled", false);
+}
+
+function is_dob_typed(dob_field) {
+	return Boolean(dob_field.val()) && dob_field.val() !== dob_field.data("derived");
 }
 
 function years_since(date_string) {
